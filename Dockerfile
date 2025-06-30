@@ -27,6 +27,11 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 
 WORKDIR /var/www/html/
 
+# Instala Node e compila com Vite
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install && npm run build
+
 # Instala dependências e gera caches
 RUN composer install --no-dev --optimize-autoloader \
     && php artisan config:cache \
