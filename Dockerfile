@@ -1,46 +1,42 @@
 FROM php:8.2-apache
 
-# Instala extensões necessárias do Laravel e ferramentas básicas
+# Instala extensões do Laravel
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg-dev \
     libfreetype6-dev \
     libzip-dev \
-    zip \
-    unzip \
-    git \
-    curl \
-    libonig-dev \
-    libxml2-dev \
+    zip unzip git curl libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mbstring zip gd
 
-# Instala o Composer
+# Instala Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Copia o projeto para o container
+# Copia arquivos
 COPY . /var/www/html/
 
 # Ajusta permissões
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-WORKDIR /var/www/html/
-
-# Instala Node e compila com Vite
+# Instala Node.js
 RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs \
-    && npm install && npm run build
+    && apt-get install -y nodejs
 
-# Instala dependências e gera caches
+# Compila Vite
+WORKDIR /var/www/html/
+RUN npm install && \
+    chmod +x node_modules/.bin/vite && \
+    npm run build
+
+# Instala dependências PHP e caches Laravel
 RUN composer install --no-dev --optimize-autoloader \
     && php artisan config:cache \
     && php artisan route:cache
 
-# Habilita mod_rewrite
+# Apache config
 RUN a2enmod rewrite
-
-# Usa o public como raiz do Apache
 COPY .render/vhost.conf /etc/apache2/sites-available/000-default.conf
 
 EXPOSE 80
