@@ -21,6 +21,10 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copia o projeto para o container
 COPY . /var/www/html/
 
+# Ajusta permissões
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
 WORKDIR /var/www/html/
 
 # Instala dependências e gera caches
