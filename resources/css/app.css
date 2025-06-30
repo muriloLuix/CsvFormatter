@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap');
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #4f8cff 0%, #a6e1fa 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Montserrat', Arial, sans-serif;
+    margin: 0;
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+}
+
+.card {
+    background: #fff;
+    padding: 2.5rem 2rem 2rem 2rem;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    min-width: 340px;
+    max-width: 90vw;
+}
+
+.card h1 {
+    margin-bottom: 1.5rem;
+    color: #4f8cff;
+    font-size: 2rem;
+}
+
+.custom-file-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-weight: 500;
+}
+
+.input-file-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 1.2rem auto;
+}
+
+input[type="file"] {
+    opacity: 0;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.button-file {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0.7rem 0;
+    background: #4f8cff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    z-index: 1;
+    position: relative;
+}
+
+.button-file:hover {
+    background: #2563eb;
+}
+
+button[type="submit"] {
+    background: #4f8cff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.7rem 2.2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+    width: 100%;
+    max-width: 260px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+button[type="submit"]:hover {
+    background: #2563eb;
+}
+
+#fileName {
+    margin-top: 1rem;
+    color: #2563eb;
+    font-size: 1.05rem;
+    min-height: 1.2em;
+    background: #f1f8ff;
+    border: 1.5px solid #4f8cff;
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    word-break: break-all;
+    transition: border 0.2s, background 0.2s;
+}
+
+#fileName.error {
+    color: #e53e3e;
+    background: #fff0f0;
+    border: 1.5px solid #e53e3e;
+}
+
+/* Modal de prévia */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(30, 41, 59, 0.65);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    padding: 2rem 1.2rem 1.5rem 1.2rem;
+    min-width: 260px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    text-align: center;
+    animation: modalPop 0.25s;
+}
+
+@keyframes modalPop {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.close-modal {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.3rem;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #4f8cff;
+    cursor: pointer;
+    z-index: 10;
+    transition: color 0.2s;
+}
+
+.close-modal:hover {
+    color: #e53e3e;
+}
+
+#preview-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.2rem;
+}
+
+#preview-table-wrapper th,
+#preview-table-wrapper td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e7ef;
+    text-align: center;
+}
+
+#preview-table-wrapper th {
+    background: #f1f8ff;
+    color: #2563eb;
+    font-weight: 700;
+    border-bottom: 2px solid #4f8cff;
+}
+
+@media (max-width: 600px) {
+    .modal-content {
+        min-width: 0;
+        padding: 1.2rem 0.5rem 1.5rem 0.5rem;
+    }
+
+    #preview-table-wrapper th,
+    #preview-table-wrapper td {
+        padding: 6px 4px;
+        font-size: 0.95rem;
+    }
+}
+
+#downloadBtn {
+    background: #4f8cff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.7rem 2.2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 1.2rem;
+    width: 100%;
+    max-width: 220px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#downloadBtn:hover {
+    background: #2563eb;
+}
