@@ -1,50 +1,52 @@
+# Etapa 1: Compila os assets com Node
+FROM node:18 as nodebuild
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia arquivos necessários do frontend
+COPY package.json package-lock.json vite.config.js ./
+COPY resources ./resources
+
+# Instala dependências e compila assets
+RUN npm install && npm run build
+
+# Etapa 2: PHP + Apache + Laravel
 FROM php:8.2-apache
 
-# Instala extensões necessárias do Laravel e ferramentas básicas
+# Instala extensões PHP necessárias
 RUN apt-get update && apt-get install -y \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    libzip-dev \
-    zip \
-    unzip \
-    git \
-    curl \
-    libonig-dev \
-    libxml2-dev \
+    libpng-dev libjpeg-dev libfreetype6-dev libzip-dev zip unzip git curl \
+    libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mbstring zip gd
 
-# Instala o Composer
+# Instala Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Copia o projeto para o container
+# Copia o restante do código Laravel
 COPY . /var/www/html/
 
-# Ajusta permissões das pastas de cache e logs
+# Copia os assets buildados
+COPY --from=nodebuild /app/public/build /var/www/html/public/build
+
+# Ajusta permissões
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Define diretório de trabalho
 WORKDIR /var/www/html/
 
-# Instala Node.js e compila assets com Vite
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs \
-    && npm install \
-    && npm run build \
-    && cp -r public/build /var/www/html/public/build
-
-# Instala dependências PHP e gera caches
+# Instala dependências PHP
 RUN composer install --no-dev --optimize-autoloader \
     && php artisan config:cache \
     && php artisan route:cache
 
-# Habilita mod_rewrite do Apache
+# Habilita o mod_rewrite
 RUN a2enmod rewrite
 
-# Copia configuração do Apache personalizada
+# Copia a configuração customizada do Apache
 COPY .render/vhost.conf /etc/apache2/sites-available/000-default.conf
 
-# Expõe a porta padrão do Apache
+# Expõe a porta
 EXPOSE 80
