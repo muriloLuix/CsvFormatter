@@ -29,6 +29,8 @@ COPY . /var/www/html/
 
 # Copia os assets buildados
 COPY --from=nodebuild /app/public/build /var/www/html/public/build
+COPY --from=nodebuild /app/public/build/manifest.json /var/www/html/public/build/manifest.json
+
 
 # Ajusta permissões
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
